@@ -1,0 +1,69 @@
+
+services:
+  redis:
+    image: redis:7
+    container_name: mite-scrapper-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mite-scrapper-scheduler
+    command: ["python", "/app/pdf_pipeline.py"]
+    environment:
+      - PYTHONPATH=/app
+      - REDIS_URL=redis://redis:6379/0
+      - RQ_REDIS_URL=redis://redis:6379/0
+      - DB_HOST=host.docker.internal
+      - DB_USER=root
+      - DB_PASSWORD=
+      - DB_NAME=tender_automation_with_ai
+      - EXTRACT_USE_OCR=true
+    volumes:
+      - ./data:/data
+      - ./app:/app/app
+      - ./extractor:/app/extractor
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "/app/worker_main.py"]
+    environment:
+      - PYTHONPATH=/app
+      - REDIS_URL=redis://redis:6379/0
+      - RQ_REDIS_URL=redis://redis:6379/0
+      - DB_HOST=host.docker.internal
+      - DB_USER=root
+      - DB_PASSWORD=
+      - DB_NAME=tender_automation_with_ai
+      - EXTRACT_USE_OCR=true
+    volumes:
+      - ./data:/data
+      - ./app:/app/app
+      - ./extractor:/app/extractor
+    depends_on:
+      - redis
+      - scheduler
+    restart: unless-stopped
+
+  merger:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: full_data_merger
+    command: ["python", "/app/merge_full_data.py"]
+    environment:
+      - PYTHONPATH=/app
+    volumes:
+      - ./data:/data
+      - ./app:/app/app
+    restart: "no"
+
+# scale workers with: docker compose up -d --scale worker=4

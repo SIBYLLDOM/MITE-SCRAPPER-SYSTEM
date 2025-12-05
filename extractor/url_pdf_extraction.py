@@ -843,5 +843,15 @@ def main():
         status_path=args.status_path
     )
 
+    def extract_one_pdf(pdf_path: str, out_json_path: str, use_ocr_if_needed: bool = True):
+        """
+        Lightweight wrapper used by workers.
+        Processes ONLY one PDF → JSON.
+        Does NOT delete folders.
+        """
+        return process_single_pdf_file_deep(pdf_path, out_json_path, use_ocr_if_needed)
+
 if __name__ == "__main__":
     main()
+
+    

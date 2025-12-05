@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tender JSON View - {{ bid_number }}</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background-color: #f4f5f7;
+        }
+
+        .page-header {
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-meta {
+            border-radius: 1rem;
+        }
+
+        .code-block {
+            background: #0b1020;
+            color: #e6edf7;
+            padding: 1.5rem;
+            border-radius: 0.9rem;
+            font-family: "Fira Code", Menlo, Monaco, Consolas, "Courier New", monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+        }
+
+        .code-block pre {
+            margin: 0;
+            white-space: pre;
+        }
+
+        .badge-key {
+            font-weight: 500;
+            border-radius: 999px;
+            padding: 0.45rem 0.9rem;
+            background: #e0e7ff;
+            color: #1e293b;
+            margin-right: 0.35rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .breadcrumb {
+            font-size: 0.85rem;
+        }
+
+        .json-meta-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b7280;
+        }
+
+        .json-meta-value {
+            font-size: 0.95rem;
+            color: #111827;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header / Breadcrumb -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for('home') }}">GeM Tenders</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        JSON View
+                    </li>
+                </ol>
+            </nav>
+            <h2 class="fw-semibold mb-0">
+                Bid: <span class="text-primary">{{ bid_number }}</span>
+            </h2>
+        </div>
+    </div>
+
+    <!-- Meta info card -->
+    <div class="card shadow-sm card-meta mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="json-meta-label">JSON File Path</div>
+                    <div class="json-meta-value text-truncate" title="{{ json_path }}">
+                        {{ json_path }}
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="{{ url_for('download_tender', bid_number=bid_number) }}"
+                       class="btn btn-sm btn-outline-primary">
+                        Download PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Top-level keys as badges (if data is a dict) -->
+            {% if data is mapping %}
+                <hr>
+                <div>
+                    <div class="json-meta-label mb-1">Top-level keys</div>
+                    <div>
+                        {% for k, v in data.items() %}
+                            <span class="badge-key">{{ k }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- JSON pretty block -->
+    <div class="code-block mb-5">
+        <pre>{{ pretty_json | e }}</pre>
+    </div>
+
+</div>
+
+</body>
+</html>
