@@ -17,7 +17,7 @@ DB_CONFIG = {
 }
 
 # Base path for your scraped files (fixed)
-BASE_FILES_ROOT = r"C:\PROJECTS\MITE-Scrapper"
+BASE_FILES_ROOT = "/home/ubuntu/MITE-Scrapper"
 
 
 def get_connection():
