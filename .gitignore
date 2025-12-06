@@ -1,0 +1,17 @@
+# Python cache
+_pycache_/
+*.pyc
+
+# Environment files
+*.env
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
